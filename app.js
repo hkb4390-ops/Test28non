@@ -15,13 +15,9 @@ const firebaseConfig = {
   appId: "1:361191015652:android:77a2dda654384a8ea518f1"
 };
 
-let auth = null;
-let rtdb = null;
-if (typeof firebase !== 'undefined') {
-  if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
-  auth = firebase.auth();
-  rtdb = firebase.database();
-}
+if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const rtdb = firebase.database();
 
 let authMode = 'signin';
 let firebaseUser = null;
@@ -99,7 +95,6 @@ function setAuthMode(mode) {
 }
 
 async function submitEmailAuth() {
-  if (!auth) return setAuthStatus('Firebase लोड नहीं हो सका। कृपया इंटरनेट जांचकर पेज रिफ्रेश करें।', 'error');
   const email = ($('auth-email-input')?.value || '').trim();
   const password = $('auth-password-input')?.value || '';
   const name = ($('auth-name-input')?.value || '').trim();
@@ -136,7 +131,6 @@ async function submitEmailAuth() {
 }
 
 async function signInWithGoogle() {
-  if (!auth) return setAuthStatus('Firebase लोड नहीं हो सका। कृपया इंटरनेट जांचकर पेज रिफ्रेश करें।', 'error');
   setAuthStatus('Google Sign-In खुल रहा है...', 'success');
   try {
     const provider = new firebase.auth.GoogleAuthProvider();
@@ -251,9 +245,7 @@ window.onload = function () {
   updateAutoVoiceBtn();
 };
 
-if (!auth) {
-  setAuthStatus('Firebase कनेक्शन लोड नहीं हुआ। कृपया इंटरनेट जांचकर रिफ्रेश करें।', 'error');
-} else auth.onAuthStateChanged(async user => {
+auth.onAuthStateChanged(async user => {
   firebaseUser = user;
   if (!user) {
     currentUser = null;
