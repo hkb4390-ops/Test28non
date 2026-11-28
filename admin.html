@@ -1,0 +1,1632 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>hrry.test - iOS Style Admin Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-dark: #000000;
+            --app-bg: #0a0a0c;
+            --card-bg: rgba(28, 28, 30, 0.6);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --primary: #5e5ce6;
+            --primary-glow: #7d7aff;
+            --cyan: #64d2ff;
+            --emerald: #32d74b;
+            --amber: #ff9f0a;
+            --rose: #ff453a;
+            --text-main: #ffffff;
+            --text-muted: #8e8e93;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 10% 10%, rgba(94, 92, 230, 0.15) 0%, transparent 40%),
+                radial-gradient(circle at 90% 90%, rgba(100, 210, 255, 0.1) 0%, transparent 40%);
+            background-attachment: fixed;
+        }
+
+        .app-viewport {
+            width: 100%;
+            max-width: 480px;
+            height: 100vh;
+            max-height: 940px;
+            background: var(--app-bg);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 30px 60px -15px rgba(0, 0, 0, 0.9);
+        }
+
+        @media (min-width: 500px) {
+            .app-viewport {
+                height: 92vh;
+                border-radius: 40px;
+                border: 6px solid #1c1c1e;
+            }
+        }
+
+        .glass-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--card-border);
+            border-radius: 24px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.2);
+        }
+
+        .glass-input {
+            background: rgba(28, 28, 30, 0.8);
+            border: 1.5px solid rgba(255, 255, 255, 0.1);
+            color: #fff;
+            padding: 14px 18px;
+            border-radius: 18px;
+            font-size: 15px;
+            font-weight: 500;
+            width: 100%;
+            outline: none;
+            transition: all 0.3s ease;
+            user-select: text;
+        }
+
+        .glass-input:focus {
+            border-color: var(--primary);
+            background: rgba(28, 28, 30, 1);
+            box-shadow: 0 0 15px rgba(94, 92, 230, 0.2);
+        }
+
+        textarea.glass-input {
+            resize: vertical;
+            min-height: 180px;
+            line-height: 1.6;
+            font-family: inherit;
+        }
+
+        .btn-gradient {
+            background: linear-gradient(135deg, #5e5ce6, #3b39ad);
+            color: #fff;
+            font-weight: 700;
+            border: none;
+            padding: 15px;
+            border-radius: 18px;
+            font-size: 15px;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(94, 92, 230, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: transform 0.2s ease, filter 0.2s;
+            width: 100%;
+        }
+
+        .btn-gradient:active { transform: scale(0.96); filter: brightness(0.9); }
+
+        .btn-emerald {
+            background: linear-gradient(135deg, #32d74b, #249935) !important;
+            box-shadow: 0 8px 20px rgba(50, 215, 75, 0.3) !important;
+        }
+
+        .btn-google {
+            background: #ffffff;
+            color: #111827;
+            font-weight: 700;
+            border: none;
+            padding: 14px;
+            border-radius: 18px;
+            font-size: 15px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+            transition: transform 0.2s ease;
+        }
+        .btn-google:active { transform: scale(0.97); }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #ff453a, #c92a22);
+            color: #fff;
+            font-weight: 700;
+            border: none;
+            padding: 14px;
+            border-radius: 16px;
+            font-size: 14px;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        .screen {
+            display: none;
+            flex-direction: column;
+            width: 100%;
+            height: 100%;
+            padding: 20px;
+            overflow-y: auto;
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 10;
+        }
+
+        .screen.active {
+            display: flex;
+            animation: slideIn 0.35s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .dash-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+        }
+
+        .icon-btn {
+            background: rgba(255, 255, 255, 0.08);
+            border: none;
+            color: #fff;
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background 0.2s;
+            flex-shrink: 0;
+        }
+        .icon-btn:active { background: rgba(255, 255, 255, 0.15); }
+        .icon-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+
+        .card-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            padding-bottom: 90px;
+        }
+
+        .admin-item-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px;
+            border-radius: 20px;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            transition: transform 0.2s ease, border-color 0.2s;
+        }
+
+        .admin-item-card:active { transform: scale(0.98); }
+
+        .item-info {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            overflow: hidden;
+            flex: 1;
+            cursor: pointer;
+        }
+
+        .item-badge {
+            width: 44px;
+            height: 44px;
+            border-radius: 14px;
+            background: rgba(94, 92, 230, 0.15);
+            color: var(--primary-glow);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .item-badge svg { width: 22px; height: 22px; stroke: currentColor; stroke-width: 2; fill: none; }
+
+        .item-title {
+            font-weight: 700;
+            font-size: 16px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            color: var(--text-main);
+        }
+
+        .item-actions {
+            display: flex;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        .action-icon-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: none;
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: #fff;
+            transition: all 0.2s;
+        }
+        .action-icon-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+        
+        .action-icon-btn.edit { color: var(--cyan); background: rgba(100, 210, 255, 0.1); }
+        .action-icon-btn.edit:active { background: rgba(100, 210, 255, 0.2); }
+        
+        .action-icon-btn.del { color: var(--rose); background: rgba(255, 69, 58, 0.1); }
+        .action-icon-btn.del:active { background: rgba(255, 69, 58, 0.2); }
+
+        .form-label {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            display: block;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .loader {
+            border: 4px solid rgba(255, 255, 255, 0.1);
+            border-left-color: var(--primary);
+            border-radius: 50%;
+            width: 36px;
+            height: 36px;
+            animation: spin 1s linear infinite;
+            margin: 30px auto;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        .empty-state {
+            text-align: center;
+            padding: 50px 20px;
+            color: var(--text-muted);
+            font-size: 15px;
+            font-weight: 500;
+        }
+
+        .floating-add-btn {
+            position: absolute;
+            bottom: 24px;
+            right: 24px;
+            background: var(--primary);
+            color: #fff;
+            width: 60px;
+            height: 60px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 12px 30px rgba(94, 92, 230, 0.4);
+            cursor: pointer;
+            border: none;
+            z-index: 50;
+            transition: transform 0.2s ease;
+        }
+        .floating-add-btn:active { transform: scale(0.9); }
+        .floating-add-btn svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+
+        .toast {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-100px);
+            background: rgba(44, 44, 46, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.12);
+            color: #fff;
+            padding: 12px 24px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 14px;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.5);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 2000;
+            white-space: nowrap;
+        }
+        .toast.show { transform: translateX(-50%) translateY(0); }
+
+        /* LIVE PROGRESS OVERLAY */
+        .progress-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.78);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            z-index: 1500;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease;
+        }
+        .progress-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+        .progress-box {
+            width: min(360px, 100%);
+            background: rgba(28, 28, 32, 0.96);
+            border: 1px solid var(--card-border);
+            padding: 28px 26px;
+            border-radius: 28px;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.65);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+        .progress-box .loader { margin: 0; width: 42px; height: 42px; border-width: 4px; }
+        .progress-box h3 { font-size: 18px; font-weight: 800; color: #fff; }
+        .progress-box .count-text { font-size: 26px; font-weight: 900; color: var(--emerald); }
+        .upload-bar-track {
+            width: 100%;
+            height: 8px;
+            border-radius: 999px;
+            background: rgba(255,255,255,0.08);
+            overflow: hidden;
+        }
+        .upload-bar-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, var(--primary), var(--emerald));
+            transition: width 0.18s ease;
+        }
+
+        /* Lock / Auth Screen */
+        .lock-wrap {
+            margin: auto;
+            width: 100%;
+            padding: 26px 22px;
+            text-align: center;
+        }
+        .lock-badge-icon {
+            width: 68px;
+            height: 68px;
+            border-radius: 22px;
+            margin: 0 auto 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            background: linear-gradient(135deg, rgba(94,92,230,0.28), rgba(100,210,255,0.2));
+            border: 1px solid rgba(255,255,255,0.14);
+        }
+        .auth-status {
+            display: none;
+            margin-top: 12px;
+            padding: 11px 14px;
+            border-radius: 14px;
+            font-size: 12px;
+            font-weight: 700;
+            line-height: 1.45;
+            text-align: left;
+        }
+        .auth-status.error { display: block; color: #ff8e88; background: rgba(255, 69, 58, 0.12); border: 1px solid rgba(255, 69, 58, 0.35); }
+        .auth-status.success { display: block; color: #72f287; background: rgba(50, 215, 75, 0.12); border: 1px solid rgba(50, 215, 75, 0.35); }
+
+        .divider-or {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 14px 0;
+            color: var(--text-muted);
+            font-size: 11px;
+            font-weight: 800;
+        }
+        .divider-or::before, .divider-or::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: rgba(255,255,255,0.1);
+        }
+
+        .upload-status-card {
+            margin-top: 12px;
+            padding: 12px 14px;
+            border-radius: 16px;
+            font-size: 12px;
+            font-weight: 700;
+            line-height: 1.5;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            color: var(--text-muted);
+        }
+        .upload-status-card.ok {
+            background: rgba(50,215,75,0.12);
+            border-color: rgba(50,215,75,0.35);
+            color: #8bf59a;
+        }
+        .upload-status-card.warn {
+            background: rgba(255,159,10,0.12);
+            border-color: rgba(255,159,10,0.35);
+            color: #ffd080;
+        }
+        .preset-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 8px;
+        }
+        .preset-chip {
+            border: 1px solid rgba(255,255,255,0.12);
+            background: rgba(255,255,255,0.05);
+            color: var(--text-muted);
+            font-size: 11px;
+            font-weight: 800;
+            padding: 5px 10px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .preset-chip.active, .preset-chip:active {
+            background: rgba(94,92,230,0.28);
+            border-color: var(--primary-glow);
+            color: #fff;
+        }
+        .split-preview-box {
+            margin-top: 10px;
+            padding: 10px 12px;
+            border-radius: 14px;
+            background: rgba(100,210,255,0.08);
+            border: 1px solid rgba(100,210,255,0.22);
+            font-size: 11.5px;
+            font-weight: 700;
+            color: var(--cyan);
+            line-height: 1.5;
+        }
+
+        /* Custom iOS Dialog Modal */
+        .ios-modal-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 1600;
+            background: rgba(0, 0, 0, 0.72);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .ios-modal-overlay.open { display: flex; }
+        .ios-modal-box {
+            width: min(380px, 100%);
+            background: rgba(28, 28, 32, 0.98);
+            border: 1px solid rgba(255,255,255,0.14);
+            border-radius: 26px;
+            padding: 22px;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.75);
+        }
+        .ios-modal-title { font-size: 17px; font-weight: 800; color: #fff; margin-bottom: 10px; }
+        .ios-modal-msg { font-size: 13px; color: var(--text-muted); line-height: 1.5; margin-bottom: 16px; }
+        .ios-modal-actions { display: flex; gap: 10px; margin-top: 16px; }
+        .ios-modal-actions button {
+            flex: 1;
+            border: none;
+            border-radius: 14px;
+            padding: 13px;
+            font-size: 14px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+        .ios-btn-cancel { background: rgba(255,255,255,0.08); color: #fff; }
+        .ios-btn-ok { background: var(--primary); color: #fff; }
+        .ios-btn-del { background: var(--rose); color: #fff; }
+
+        .admin-chip {
+            font-size: 11px;
+            font-weight: 800;
+            color: var(--emerald);
+            background: rgba(50, 215, 75, 0.14);
+            border: 1px solid rgba(50, 215, 75, 0.35);
+            padding: 5px 10px;
+            border-radius: 999px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="toast" id="toast-alert">Saved Successfully!</div>
+
+    <!-- LIVE UPLOAD PROGRESS MODAL -->
+    <div class="progress-overlay" id="upload-progress-overlay">
+        <div class="progress-box">
+            <div class="loader"></div>
+            <h3>Uploading Questions</h3>
+            <div class="count-text" id="upload-progress-text">0 / 0</div>
+            <div class="upload-bar-track"><div class="upload-bar-fill" id="upload-bar-fill"></div></div>
+            <p id="upload-progress-sub" style="font-size: 12px; color: var(--text-muted);">Please wait, syncing to Firebase...</p>
+        </div>
+    </div>
+
+    <!-- CUSTOM INPUT / CONFIRM MODAL -->
+    <div class="ios-modal-overlay" id="ios-dialog-modal" onclick="if(event.target===this)closeIosDialog(null)">
+        <div class="ios-modal-box">
+            <div class="ios-modal-title" id="ios-dialog-title">Enter Value</div>
+            <div class="ios-modal-msg" id="ios-dialog-msg" style="display:none"></div>
+            <input type="text" id="ios-dialog-input" class="glass-input" style="display:none" autocomplete="off">
+            <div class="ios-modal-actions">
+                <button type="button" class="ios-btn-cancel" onclick="closeIosDialog(null)">Cancel</button>
+                <button type="button" class="ios-btn-ok" id="ios-dialog-confirm-btn" onclick="submitIosDialog()">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="app-viewport">
+
+        <!-- 0. ADMIN LOCK SCREEN (Locked to Admin UID oRbOQHbtK0P34zPCcRY7dIFrYoy2) -->
+        <div id="admin-lock-screen" class="screen active">
+            <div class="lock-wrap glass-card">
+                <div class="lock-badge-icon">🔐</div>
+                <h2 style="font-size: 22px; font-weight: 900; color: #fff;">Admin Panel Locked</h2>
+                <p style="font-size: 12.5px; color: var(--text-muted); margin-top: 6px; line-height: 1.5;">
+                    Only authorized Admin UID can manage subjects, chapters, tests &amp; questions.
+                </p>
+
+                <div id="admin-login-form" style="margin-top: 18px; text-align: left;">
+                    <label class="form-label" for="admin-email-input">Admin Email</label>
+                    <input type="email" id="admin-email-input" class="glass-input" placeholder="admin@example.com" autocomplete="email" style="margin-bottom: 12px;">
+                    <label class="form-label" for="admin-pass-input">Password</label>
+                    <input type="password" id="admin-pass-input" class="glass-input" placeholder="••••••••" autocomplete="current-password" onkeydown="if(event.key==='Enter')adminSignInEmail()">
+
+                    <button type="button" class="btn-gradient" style="margin-top: 16px;" onclick="adminSignInEmail()">
+                        🔓 Unlock with Email &amp; Password
+                    </button>
+
+                    <div class="divider-or">OR</div>
+
+                    <button type="button" class="btn-google" onclick="adminSignInGoogle()">
+                        <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/><path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/></svg>
+                        Continue with Google
+                    </button>
+                </div>
+
+                <div id="admin-denied-box" style="display:none; margin-top: 18px;">
+                    <div style="background: rgba(255,69,58,0.12); border: 1px solid rgba(255,69,58,0.35); border-radius: 16px; padding: 14px; margin-bottom: 14px; text-align: left;">
+                        <div style="font-size: 13px; font-weight: 800; color: #ff8e88;">⛔ Access Denied</div>
+                        <div style="font-size: 12px; color: var(--text-muted); margin-top: 4px; word-break: break-all;">
+                            Signed in as: <strong style="color:#fff" id="denied-user-email"></strong><br>
+                            UID: <span id="denied-user-uid"></span>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-danger" onclick="adminSignOut()">Sign Out &amp; Switch Account</button>
+                </div>
+
+                <div id="admin-auth-status" class="auth-status"></div>
+
+                <a href="/" style="display:inline-block; margin-top: 16px; color: var(--cyan); font-size: 12px; font-weight: 700; text-decoration: none;">
+                    ← Back to Student App
+                </a>
+            </div>
+        </div>
+
+        <!-- 1. ADMIN SUBJECTS SCREEN -->
+        <div id="admin-subjects-screen" class="screen">
+            <div class="dash-header">
+                <div>
+                    <h3 style="font-size: 22px; font-weight: 800;">Subjects</h3>
+                    <p style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">Manage all subjects</p>
+                </div>
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <span class="admin-chip">🔓 Admin</span>
+                    <button class="icon-btn" title="Student App" onclick="window.location.href='/'">
+                        <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
+                    </button>
+                    <button class="icon-btn" title="Sign Out" onclick="adminSignOut()">
+                        <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="card-list" id="admin-subjects-list">
+                <div class="loader"></div>
+            </div>
+
+            <button class="floating-add-btn" onclick="openSubjectModal()">
+                <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg>
+            </button>
+        </div>
+
+        <!-- 2. ADMIN CHAPTERS SCREEN -->
+        <div id="admin-Searies-screen" class="screen">
+            <div class="dash-header">
+                <div style="display: flex; align-items: center; gap: 12px; min-width: 0;">
+                    <button class="icon-btn" onclick="switchScreen('admin-subjects-screen')">
+                        <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"></path></svg>
+                    </button>
+                    <div style="min-width:0;">
+                        <h3 style="font-size: 18px; font-weight: 800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" id="admin-active-sub-title">Chapters</h3>
+                        <p style="font-size: 12px; color: var(--text-muted);">Subject Chapters</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card-list" id="admin-Searies-list">
+                <div class="loader"></div>
+            </div>
+
+            <button class="floating-add-btn" onclick="openChapterModal()">
+                <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg>
+            </button>
+        </div>
+
+        <!-- 3. ADMIN TESTS SCREEN -->
+        <div id="admin-tests-screen" class="screen">
+            <div class="dash-header" style="margin-bottom: 14px;">
+                <div style="display: flex; align-items: center; gap: 12px; min-width: 0;">
+                    <button class="icon-btn" onclick="switchScreen('admin-Searies-screen')">
+                        <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"></path></svg>
+                    </button>
+                    <div style="min-width:0;">
+                        <h3 style="font-size: 18px; font-weight: 800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" id="admin-active-chap-title">Tests</h3>
+                        <p style="font-size: 12px; color: var(--text-muted);">Chapter Tests (All Free)</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="glass-card" style="padding: 16px; margin-bottom: 16px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                    <label class="form-label" style="margin:0;">📦 Bulk Auto-Split MCQs into Tests</label>
+                    <span id="chapter-detected-badge" style="font-size:11px; font-weight:800; color:var(--cyan);">0 detected</span>
+                </div>
+                <textarea id="chapter-bulk-paste-box" class="glass-input" style="min-height: 130px;" oninput="updateChapterBulkPreview()" placeholder="यहाँ एक साथ सभी MCQs paste करें (जैसे 30, 50 या 100 questions):
+1. जैव प्रक्रम के अंतर्गत इनमें से कौन आता है?
+(A) पोषण
+(B) श्वसन
+(C) उत्सर्जन
+(D) इनमें सभी
+उत्तर: (D) इनमें सभी"></textarea>
+
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px;">
+                    <div>
+                        <label class="form-label" for="chapter-q-per-test" style="margin-bottom:6px;">Questions Per Test</label>
+                        <input type="number" id="chapter-q-per-test" class="glass-input" style="padding:11px 14px;" min="1" max="500" value="10" oninput="updateChapterBulkPreview()">
+                    </div>
+                    <div>
+                        <label class="form-label" for="chapter-test-prefix" style="margin-bottom:6px;">Series Prefix</label>
+                        <input type="text" id="chapter-test-prefix" class="glass-input" style="padding:11px 14px;" value="Test" maxlength="30" oninput="updateChapterBulkPreview()">
+                    </div>
+                </div>
+
+                <div class="preset-chips">
+                    <button type="button" class="preset-chip active" onclick="setChapterQPerTest(10, this)">10 Qs</button>
+                    <button type="button" class="preset-chip" onclick="setChapterQPerTest(15, this)">15 Qs</button>
+                    <button type="button" class="preset-chip" onclick="setChapterQPerTest(20, this)">20 Qs</button>
+                    <button type="button" class="preset-chip" onclick="setChapterQPerTest(25, this)">25 Qs</button>
+                    <button type="button" class="preset-chip" onclick="setChapterQPerTest(50, this)">50 Qs</button>
+                </div>
+
+                <div id="chapter-split-preview" class="split-preview-box" style="display:none;"></div>
+
+                <button class="btn-gradient btn-emerald" style="width: 100%; margin-top: 12px;" onclick="parseAndSplitChapterTests()">
+                    ⚡ Auto-Create Tests &amp; Upload
+                </button>
+
+                <div id="chapter-upload-status-report" class="upload-status-card" style="display:none;"></div>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; padding: 0 4px;">
+                <span style="font-size: 14px; font-weight: 700; color: #fff;">Existing Chapter Tests</span>
+                <span style="font-size: 12px; font-weight: 600; color: var(--cyan); background: rgba(100,210,255,0.15); padding: 4px 10px; border-radius: 10px;" id="chapter-tests-count-badge">0</span>
+            </div>
+            
+            <div class="card-list" id="admin-tests-list">
+                <div class="loader"></div>
+            </div>
+
+            <button class="floating-add-btn" onclick="openTestModal()">
+                <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg>
+            </button>
+        </div>
+
+        <!-- 4. ADMIN BULK QUESTION IMPORTER SCREEN -->
+        <div id="admin-questions-screen" class="screen">
+            <div class="dash-header" style="margin-bottom: 16px;">
+                <div style="display: flex; align-items: center; gap: 12px; min-width: 0;">
+                    <button class="icon-btn" onclick="switchScreen('admin-tests-screen')">
+                        <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"></path></svg>
+                    </button>
+                    <div style="min-width:0;">
+                        <h3 style="font-size: 16px; font-weight: 800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" id="admin-active-test-title">Questions</h3>
+                        <p style="font-size: 12px; color: var(--text-muted);">Auto-Parser Import</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="glass-card" style="padding: 18px; margin-bottom: 18px;">
+                <div style="margin-bottom: 12px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                        <label class="form-label" style="margin:0;">Paste Raw MCQs Here</label>
+                        <span id="detected-preview-badge" style="font-size:11px; font-weight:800; color:var(--cyan);">0 detected</span>
+                    </div>
+                    <textarea id="bulk-paste-box" class="glass-input" oninput="updateDetectedPreview()" placeholder="Example format:
+1. जैव प्रक्रम के अंतर्गत इनमें से कौन आता है?
+(A) पोषण
+(B) श्वसन
+(C) उत्सर्जन
+(D) इनमें सभी
+उत्तर: (D) इनमें सभी"></textarea>
+                </div>
+                
+                <button class="btn-gradient btn-emerald" style="width: 100%;" onclick="parseAndSaveBulkQuestions()">
+                    <svg style="width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round;" viewBox="0 0 24 24">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="17 8 12 3 7 8"></polyline>
+                        <line x1="12" y1="3" x2="12" y2="15"></line>
+                    </svg>
+                    Auto-Detect &amp; Upload
+                </button>
+
+                <div id="upload-status-report" class="upload-status-card" style="display:none;"></div>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; padding: 0 4px;">
+                <span style="font-size: 14px; font-weight: 700; color: #fff;">Existing Questions</span>
+                <span style="font-size: 12px; font-weight: 600; color: var(--cyan); background: rgba(100,210,255,0.15); padding: 4px 10px; border-radius: 10px;" id="q-count-badge">0</span>
+            </div>
+
+            <div class="card-list" id="admin-questions-list">
+                <div class="loader"></div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- FIREBASE SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+
+    <!-- SCRIPT & AUTO-PARSER ENGINE -->
+    <script>
+        const ADMIN_UID = "oRbOQHbtK0P34zPCcRY7dIFrYoy2";
+        const FIREBASE_DB_URL = "https://hrrytest-93e08-default-rtdb.firebaseio.com";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBCDdMajZCqD9BeoBNWUVdtYxEYebswTYs",
+            authDomain: "hrrytest-93e08.firebaseapp.com",
+            databaseURL: FIREBASE_DB_URL,
+            projectId: "hrrytest-93e08",
+            storageBucket: "hrrytest-93e08.firebasestorage.app",
+            messagingSenderId: "361191015652",
+            appId: "1:361191015652:android:77a2dda654384a8ea518f1"
+        };
+
+        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const rtdb = firebase.database();
+
+        const ICON_SUBJECT = `<svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>`;
+        const ICON_CHAPTER = `<svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>`;
+        const ICON_TEST = `<svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>`;
+        const ICON_EDIT = `<svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>`;
+        const ICON_DELETE = `<svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>`;
+
+        let activeSubjectId = null, activeSubjectName = "";
+        let activeChapterId = null, activeChapterName = "";
+        let activeTestId = null, activeTestName = "";
+        let currentAdminUser = null;
+        let iosDialogResolver = null;
+        let iosDialogMode = 'prompt';
+
+        const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+        function setAdminAuthStatus(msg, type = 'error') {
+            const box = document.getElementById('admin-auth-status');
+            if (!msg) { box.className = 'auth-status'; box.innerText = ''; return; }
+            box.className = `auth-status ${type}`;
+            box.innerText = msg;
+        }
+
+        auth.onAuthStateChanged(user => {
+            currentAdminUser = user;
+            if (user && user.uid === ADMIN_UID) {
+                setAdminAuthStatus('');
+                document.getElementById('admin-denied-box').style.display = 'none';
+                document.getElementById('admin-login-form').style.display = 'block';
+                loadAdminSubjects();
+            } else if (user) {
+                switchScreen('admin-lock-screen');
+                document.getElementById('admin-login-form').style.display = 'none';
+                document.getElementById('admin-denied-box').style.display = 'block';
+                document.getElementById('denied-user-email').innerText = user.email || 'Unknown Email';
+                document.getElementById('denied-user-uid').innerText = user.uid;
+                setAdminAuthStatus('');
+            } else {
+                switchScreen('admin-lock-screen');
+                document.getElementById('admin-denied-box').style.display = 'none';
+                document.getElementById('admin-login-form').style.display = 'block';
+            }
+        });
+
+        async function adminSignInEmail() {
+            const email = document.getElementById('admin-email-input').value.trim();
+            const pass = document.getElementById('admin-pass-input').value;
+            if (!email || !pass) return setAdminAuthStatus('Please enter Admin email and password.', 'error');
+            setAdminAuthStatus('Verifying admin credentials...', 'success');
+            try {
+                await auth.signInWithEmailAndPassword(email, pass);
+            } catch (e) {
+                setAdminAuthStatus(e.message || 'Sign in failed.', 'error');
+            }
+        }
+
+        async function adminSignInGoogle() {
+            setAdminAuthStatus('Opening Google Sign-In...', 'success');
+            try {
+                const provider = new firebase.auth.GoogleAuthProvider();
+                await auth.signInWithPopup(provider);
+            } catch (e) {
+                if (e.code === 'auth/unauthorized-domain') {
+                    setAdminAuthStatus(`Add domain "${window.location.hostname}" to Firebase Auth > Authorized domains, or sign in with Email & Password.`, 'error');
+                } else {
+                    setAdminAuthStatus(e.message || 'Google Sign-In failed.', 'error');
+                }
+            }
+        }
+
+        async function adminSignOut() {
+            await auth.signOut();
+            setAdminAuthStatus('');
+        }
+
+        function ensureAdmin() {
+            return currentAdminUser && currentAdminUser.uid === ADMIN_UID;
+        }
+
+        // Custom iOS Modals (replaces prompt/confirm/alert)
+        function showPromptModal(title, defaultValue = '', placeholder = '') {
+            return new Promise(resolve => {
+                iosDialogResolver = resolve;
+                iosDialogMode = 'prompt';
+                document.getElementById('ios-dialog-title').innerText = title;
+                document.getElementById('ios-dialog-msg').style.display = 'none';
+                const inp = document.getElementById('ios-dialog-input');
+                inp.style.display = 'block';
+                inp.value = defaultValue;
+                inp.placeholder = placeholder;
+                const btn = document.getElementById('ios-dialog-confirm-btn');
+                btn.className = 'ios-btn-ok';
+                btn.innerText = 'Save';
+                document.getElementById('ios-dialog-modal').classList.add('open');
+                setTimeout(() => inp.focus(), 100);
+            });
+        }
+
+        function showConfirmModal(title, msg, confirmLabel = 'Delete') {
+            return new Promise(resolve => {
+                iosDialogResolver = resolve;
+                iosDialogMode = 'confirm';
+                document.getElementById('ios-dialog-title').innerText = title;
+                const msgEl = document.getElementById('ios-dialog-msg');
+                msgEl.innerText = msg;
+                msgEl.style.display = 'block';
+                document.getElementById('ios-dialog-input').style.display = 'none';
+                const btn = document.getElementById('ios-dialog-confirm-btn');
+                btn.className = 'ios-btn-del';
+                btn.innerText = confirmLabel;
+                document.getElementById('ios-dialog-modal').classList.add('open');
+            });
+        }
+
+        function closeIosDialog(val) {
+            document.getElementById('ios-dialog-modal').classList.remove('open');
+            if (iosDialogResolver) {
+                const fn = iosDialogResolver;
+                iosDialogResolver = null;
+                fn(val);
+            }
+        }
+
+        function submitIosDialog() {
+            if (iosDialogMode === 'prompt') {
+                const v = document.getElementById('ios-dialog-input').value;
+                closeIosDialog(v);
+            } else {
+                closeIosDialog(true);
+            }
+        }
+
+        document.getElementById('ios-dialog-input').addEventListener('keydown', e => {
+            if (e.key === 'Enter') { e.preventDefault(); submitIosDialog(); }
+        });
+
+        async function fetchFromDB(path) {
+            try {
+                const snap = await rtdb.ref(path).once('value');
+                return snap.val() || {};
+            } catch (e) { console.error(e); return {}; }
+        }
+
+        async function saveToDB(path, data) {
+            const ref = await rtdb.ref(path).push(data);
+            return { name: ref.key };
+        }
+
+        async function updateInDB(path, data) {
+            await rtdb.ref(path).update(data);
+        }
+
+        async function deleteFromDB(path) {
+            await rtdb.ref(path).remove();
+        }
+
+        function switchScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        function showToast(msg = "Saved Successfully!") {
+            const toast = document.getElementById('toast-alert');
+            toast.innerText = msg;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        // ================= 1. SUBJECTS =================
+        async function loadAdminSubjects() {
+            if (!ensureAdmin()) return;
+            switchScreen('admin-subjects-screen');
+            const container = document.getElementById('admin-subjects-list');
+            container.innerHTML = `<div class="loader"></div>`;
+
+            const subjects = await fetchFromDB('subjects');
+            const keys = Object.keys(subjects);
+            if (keys.length === 0) {
+                container.innerHTML = `<div class="empty-state">No Subjects found.<br>Tap + to create one.</div>`;
+                return;
+            }
+
+            container.innerHTML = '';
+            keys.forEach(key => {
+                const sub = subjects[key];
+                const card = document.createElement('div');
+                card.className = 'admin-item-card';
+
+                const info = document.createElement('div');
+                info.className = 'item-info';
+                info.onclick = () => openAdminChapters(key, sub.name || 'Subject');
+                info.innerHTML = `<div class="item-badge">${ICON_SUBJECT}</div><div class="item-title">${esc(sub.name || 'Subject')}</div>`;
+
+                const actions = document.createElement('div');
+                actions.className = 'item-actions';
+
+                const editBtn = document.createElement('button');
+                editBtn.className = 'action-icon-btn edit';
+                editBtn.innerHTML = ICON_EDIT;
+                editBtn.onclick = () => editSubject(key, sub.name || '');
+
+                const delBtn = document.createElement('button');
+                delBtn.className = 'action-icon-btn del';
+                delBtn.innerHTML = ICON_DELETE;
+                delBtn.onclick = () => deleteSubject(key);
+
+                actions.appendChild(editBtn);
+                actions.appendChild(delBtn);
+                card.appendChild(info);
+                card.appendChild(actions);
+                container.appendChild(card);
+            });
+        }
+
+        async function openSubjectModal() {
+            if (!ensureAdmin()) return;
+            const name = await showPromptModal("नया विषय (Subject) जोड़ें", "", "e.g. Science / GK");
+            if (name && name.trim()) {
+                await saveToDB('subjects', { name: name.trim() });
+                showToast("Subject Added!");
+                loadAdminSubjects();
+            }
+        }
+
+        async function editSubject(key, currentName) {
+            if (!ensureAdmin()) return;
+            const newName = await showPromptModal("विषय का नाम संपादित करें", currentName);
+            if (newName && newName.trim()) {
+                await updateInDB(`subjects/${key}`, { name: newName.trim() });
+                showToast("Subject Updated!");
+                loadAdminSubjects();
+            }
+        }
+
+        async function deleteSubject(key) {
+            if (!ensureAdmin()) return;
+            const ok = await showConfirmModal("Delete Subject?", "Are you sure you want to delete this Subject?");
+            if (ok) {
+                await deleteFromDB(`subjects/${key}`);
+                showToast("Subject Deleted");
+                loadAdminSubjects();
+            }
+        }
+
+        // ================= 2. CHAPTERS =================
+        function openAdminChapters(subjectId, subjectName) {
+            activeSubjectId = subjectId;
+            activeSubjectName = subjectName;
+            document.getElementById('admin-active-sub-title').innerText = subjectName;
+            loadAdminChaptersList();
+        }
+
+        async function loadAdminChaptersList() {
+            if (!ensureAdmin()) return;
+            switchScreen('admin-Searies-screen');
+            const container = document.getElementById('admin-Searies-list');
+            container.innerHTML = `<div class="loader"></div>`;
+
+            const allChap = await fetchFromDB('Searies');
+            const Searies = Object.keys(allChap)
+                .filter(k => allChap[k] && allChap[k].subjectId === activeSubjectId)
+                .map(k => ({ id: k, ...allChap[k] }));
+
+            if (Searies.length === 0) {
+                container.innerHTML = `<div class="empty-state">No Chapters found.<br>Tap + to create one.</div>`;
+                return;
+            }
+
+            container.innerHTML = '';
+            Searies.forEach(chap => {
+                const card = document.createElement('div');
+                card.className = 'admin-item-card';
+
+                const info = document.createElement('div');
+                info.className = 'item-info';
+                info.onclick = () => openAdminTests(chap.id, chap.name || 'Chapter');
+                info.innerHTML = `<div class="item-badge" style="background:rgba(100,210,255,0.15); color:var(--cyan);">${ICON_CHAPTER}</div><div class="item-title">${esc(chap.name || 'Chapter')}</div>`;
+
+                const actions = document.createElement('div');
+                actions.className = 'item-actions';
+
+                const editBtn = document.createElement('button');
+                editBtn.className = 'action-icon-btn edit';
+                editBtn.innerHTML = ICON_EDIT;
+                editBtn.onclick = () => editChapter(chap.id, chap.name || '');
+
+                const delBtn = document.createElement('button');
+                delBtn.className = 'action-icon-btn del';
+                delBtn.innerHTML = ICON_DELETE;
+                delBtn.onclick = () => deleteChapter(chap.id);
+
+                actions.appendChild(editBtn);
+                actions.appendChild(delBtn);
+                card.appendChild(info);
+                card.appendChild(actions);
+                container.appendChild(card);
+            });
+        }
+
+        async function openChapterModal() {
+            if (!ensureAdmin()) return;
+            const name = await showPromptModal("नया अध्याय (Chapter) जोड़ें", "", "e.g. Chapter 1");
+            if (name && name.trim()) {
+                await saveToDB('Searies', { subjectId: activeSubjectId, name: name.trim() });
+                showToast("Chapter Added!");
+                loadAdminChaptersList();
+            }
+        }
+
+        async function editChapter(key, currentName) {
+            if (!ensureAdmin()) return;
+            const newName = await showPromptModal("चैप्टर का नाम संपादित करें", currentName);
+            if (newName && newName.trim()) {
+                await updateInDB(`Searies/${key}`, { name: newName.trim() });
+                showToast("Chapter Updated!");
+                loadAdminChaptersList();
+            }
+        }
+
+        async function deleteChapter(key) {
+            if (!ensureAdmin()) return;
+            const ok = await showConfirmModal("Delete Chapter?", "Are you sure you want to delete this Chapter?");
+            if (ok) {
+                await deleteFromDB(`Searies/${key}`);
+                showToast("Chapter Deleted");
+                loadAdminChaptersList();
+            }
+        }
+
+        let currentChapterTestsCount = 0;
+
+        // ================= 3. TESTS =================
+        function openAdminTests(chapterId, chapterName) {
+            activeChapterId = chapterId;
+            activeChapterName = chapterName;
+            document.getElementById('admin-active-chap-title').innerText = chapterName;
+            const rep = document.getElementById('chapter-upload-status-report');
+            if (rep) rep.style.display = 'none';
+            loadAdminTestsList();
+        }
+
+        async function loadAdminTestsList() {
+            if (!ensureAdmin()) return;
+            switchScreen('admin-tests-screen');
+            const container = document.getElementById('admin-tests-list');
+            container.innerHTML = `<div class="loader"></div>`;
+
+            const allTests = await fetchFromDB('tests');
+            const tests = Object.keys(allTests)
+                .filter(k => allTests[k] && allTests[k].chapterId === activeChapterId)
+                .map(k => ({ id: k, ...allTests[k] }));
+
+            currentChapterTestsCount = tests.length;
+            const badge = document.getElementById('chapter-tests-count-badge');
+            if (badge) badge.innerText = `${tests.length} Tests`;
+            updateChapterBulkPreview();
+
+            if (tests.length === 0) {
+                container.innerHTML = `<div class="empty-state">No Tests found.<br>Paste MCQs above to auto-create tests, or tap + to create manually.</div>`;
+                return;
+            }
+
+            container.innerHTML = '';
+            tests.forEach(test => {
+                const card = document.createElement('div');
+                card.className = 'admin-item-card';
+
+                const info = document.createElement('div');
+                info.className = 'item-info';
+                info.onclick = () => openAdminQuestions(test.id, test.name || 'Test');
+                info.innerHTML = `<div class="item-badge" style="background:rgba(255,159,10,0.15); color:#ff9f0a;">${ICON_TEST}</div><div class="item-title">${esc(test.name || 'Test')}</div>`;
+
+                const actions = document.createElement('div');
+                actions.className = 'item-actions';
+
+                const editBtn = document.createElement('button');
+                editBtn.className = 'action-icon-btn edit';
+                editBtn.innerHTML = ICON_EDIT;
+                editBtn.onclick = () => editTest(test.id, test.name || '');
+
+                const delBtn = document.createElement('button');
+                delBtn.className = 'action-icon-btn del';
+                delBtn.innerHTML = ICON_DELETE;
+                delBtn.onclick = () => deleteTest(test.id);
+
+                actions.appendChild(editBtn);
+                actions.appendChild(delBtn);
+                card.appendChild(info);
+                card.appendChild(actions);
+                container.appendChild(card);
+            });
+        }
+
+        function setChapterQPerTest(val, btn) {
+            const inp = document.getElementById('chapter-q-per-test');
+            if (inp) inp.value = val;
+            document.querySelectorAll('.preset-chip').forEach(c => c.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            updateChapterBulkPreview();
+        }
+
+        function buildChapterTestBatches(parsedQuestions, qPerTest, prefix, startIndex = 1) {
+            const perTest = Math.max(1, parseInt(qPerTest, 10) || 10);
+            const cleanPrefix = (prefix || 'Test').trim() || 'Test';
+            const batches = [];
+            for (let i = 0; i < parsedQuestions.length; i += perTest) {
+                const slice = parsedQuestions.slice(i, i + perTest);
+                const seriesNum = startIndex + batches.length;
+                const qStart = i + 1;
+                const qEnd = i + slice.length;
+                const testName = `${cleanPrefix} ${seriesNum} (Q ${qStart}-${qEnd})`;
+                batches.push({ testName, questions: slice });
+            }
+            return batches;
+        }
+
+        function updateChapterBulkPreview() {
+            const box = document.getElementById('chapter-bulk-paste-box');
+            const badge = document.getElementById('chapter-detected-badge');
+            const preview = document.getElementById('chapter-split-preview');
+            if (!box || !badge || !preview) return;
+
+            const raw = box.value;
+            const { parsed, skipped } = parseMcqBlocks(raw);
+
+            if (!raw.trim()) {
+                badge.innerText = '0 detected';
+                badge.style.color = 'var(--cyan)';
+                preview.style.display = 'none';
+                return;
+            }
+
+            badge.innerText = skipped > 0
+                ? `${parsed.length} valid • ${skipped} incomplete`
+                : `${parsed.length} valid MCQs ready`;
+            badge.style.color = parsed.length > 0 ? 'var(--emerald)' : 'var(--amber)';
+
+            if (parsed.length === 0) {
+                preview.style.display = 'none';
+                return;
+            }
+
+            const qPerTest = document.getElementById('chapter-q-per-test')?.value || 10;
+            const prefix = document.getElementById('chapter-test-prefix')?.value || 'Test';
+            const batches = buildChapterTestBatches(parsed, qPerTest, prefix, currentChapterTestsCount + 1);
+            const sampleNames = batches.slice(0, 4).map(b => esc(b.testName)).join(', ');
+            const moreText = batches.length > 4 ? ` ... (+${batches.length - 4} more)` : '';
+            preview.style.display = 'block';
+            preview.innerHTML = `✨ <strong>${batches.length} Test Series</strong> auto-create होंगी (${parsed.length} Qs):<br>${sampleNames}${moreText}`;
+        }
+
+        async function parseAndSplitChapterTests() {
+            if (!ensureAdmin()) return;
+            const rawText = document.getElementById('chapter-bulk-paste-box').value.trim();
+            const reportBox = document.getElementById('chapter-upload-status-report');
+            if (!rawText) {
+                reportBox.style.display = 'block';
+                reportBox.className = 'upload-status-card warn';
+                reportBox.innerText = '⚠️ कृपया पहले ऊपर बॉक्स में MCQs paste करें।';
+                return;
+            }
+
+            const { parsed, skipped } = parseMcqBlocks(rawText);
+            if (parsed.length === 0) {
+                reportBox.style.display = 'block';
+                reportBox.className = 'upload-status-card warn';
+                reportBox.innerText = '⚠️ कोई सही फॉर्मेट वाला प्रश्न नहीं मिला।';
+                return;
+            }
+
+            const qPerTest = Math.max(1, parseInt(document.getElementById('chapter-q-per-test').value, 10) || 10);
+            const prefix = document.getElementById('chapter-test-prefix').value.trim() || 'Test';
+            const batches = buildChapterTestBatches(parsed, qPerTest, prefix, currentChapterTestsCount + 1);
+
+            const overlay = document.getElementById('upload-progress-overlay');
+            const progressText = document.getElementById('upload-progress-text');
+            const progressBar = document.getElementById('upload-bar-fill');
+            const progressSub = document.getElementById('upload-progress-sub');
+            overlay.classList.add('active');
+            progressText.innerText = `0 / ${parsed.length}`;
+            progressBar.style.width = '0%';
+
+            let createdTests = 0;
+            let uploadedCount = 0;
+            let failedCount = 0;
+
+            for (let bIdx = 0; bIdx < batches.length; bIdx++) {
+                const batch = batches[bIdx];
+                progressSub.innerText = `Creating ${batch.testName} (${bIdx + 1}/${batches.length})...`;
+                let createdTestId = null;
+                try {
+                    const created = await saveToDB('tests', {
+                        chapterId: activeChapterId,
+                        name: batch.testName
+                    });
+                    createdTestId = created?.name;
+                    if (createdTestId) createdTests++;
+                } catch (err) {
+                    console.error('Failed creating test:', batch.testName, err);
+                }
+
+                if (!createdTestId) {
+                    failedCount += batch.questions.length;
+                    continue;
+                }
+
+                for (let qIdx = 0; qIdx < batch.questions.length; qIdx++) {
+                    const qPayload = { ...batch.questions[qIdx], testId: createdTestId };
+                    try {
+                        await saveToDB('questions', qPayload);
+                        uploadedCount++;
+                    } catch (err) {
+                        console.error('Failed uploading question:', err);
+                        failedCount++;
+                    }
+                    const done = uploadedCount + failedCount;
+                    const pct = Math.round((done / parsed.length) * 100);
+                    progressText.innerText = `${uploadedCount} / ${parsed.length} Uploaded`;
+                    progressBar.style.width = `${pct}%`;
+                    progressSub.innerText = `${batch.testName} • ${done}/${parsed.length} (${pct}%)`;
+                }
+            }
+
+            overlay.classList.remove('active');
+            if (uploadedCount > 0) {
+                document.getElementById('chapter-bulk-paste-box').value = '';
+                updateChapterBulkPreview();
+            }
+
+            reportBox.style.display = 'block';
+            reportBox.className = failedCount === 0 ? 'upload-status-card ok' : 'upload-status-card warn';
+            reportBox.innerHTML = `
+                <strong>${failedCount === 0 ? '✅ All Series Created & Uploaded' : '⚠️ Finished with Warnings'}</strong><br>
+                • Tests Created: <strong>${createdTests}</strong> &nbsp;|&nbsp;
+                Uploaded Qs: <strong>${uploadedCount}</strong> &nbsp;|&nbsp;
+                Skipped: <strong>${skipped}</strong> &nbsp;|&nbsp;
+                Failed: <strong>${failedCount}</strong>
+            `;
+
+            showToast(`Created ${createdTests} Tests & Uploaded ${uploadedCount} Qs!`);
+            loadAdminTestsList();
+        }
+
+        async function openTestModal() {
+            if (!ensureAdmin()) return;
+            const name = await showPromptModal("नया टेस्ट (Test) जोड़ें", "", "e.g. Test 1 (Q 1-10)");
+            if (name && name.trim()) {
+                await saveToDB('tests', { chapterId: activeChapterId, name: name.trim() });
+                showToast("Test Created!");
+                loadAdminTestsList();
+            }
+        }
+
+        async function editTest(key, currentName) {
+            if (!ensureAdmin()) return;
+            const newName = await showPromptModal("टेस्ट का नाम संपादित करें", currentName);
+            if (newName && newName.trim()) {
+                await updateInDB(`tests/${key}`, { name: newName.trim() });
+                showToast("Test Updated!");
+                loadAdminTestsList();
+            }
+        }
+
+        async function deleteTest(key) {
+            if (!ensureAdmin()) return;
+            const ok = await showConfirmModal("Delete Test?", "Are you sure you want to delete this Test?");
+            if (ok) {
+                await deleteFromDB(`tests/${key}`);
+                showToast("Test Deleted");
+                loadAdminTestsList();
+            }
+        }
+
+        // ================= 4. BULK QUESTION IMPORT & PARSER =================
+        function openAdminQuestions(testId, testName) {
+            activeTestId = testId;
+            activeTestName = testName;
+            document.getElementById('admin-active-test-title').innerText = testName;
+            document.getElementById('upload-status-report').style.display = 'none';
+            loadExistingQuestions();
+        }
+
+        async function loadExistingQuestions() {
+            if (!ensureAdmin()) return;
+            switchScreen('admin-questions-screen');
+            const container = document.getElementById('admin-questions-list');
+            container.innerHTML = `<div class="loader"></div>`;
+
+            const allQ = await fetchFromDB('questions');
+            const questions = Object.keys(allQ)
+                .filter(k => allQ[k] && allQ[k].testId === activeTestId)
+                .map(k => ({ id: k, ...allQ[k] }));
+
+            document.getElementById('q-count-badge').innerText = `${questions.length} Qs`;
+
+            if (questions.length === 0) {
+                container.innerHTML = `<div class="empty-state">No questions yet.<br>Paste your MCQs above to bulk upload.</div>`;
+                return;
+            }
+
+            container.innerHTML = '';
+            questions.forEach((q, idx) => {
+                const card = document.createElement('div');
+                card.className = 'admin-item-card';
+                card.style.cssText = 'flex-direction: column; align-items: flex-start; gap: 12px; padding: 20px;';
+
+                const topRow = document.createElement('div');
+                topRow.style.cssText = 'display:flex; justify-content:space-between; width:100%; align-items:center;';
+                topRow.innerHTML = `<span style="font-size:12px; font-weight:800; color:var(--emerald); background:rgba(50,215,75,0.15); padding:4px 10px; border-radius:8px;">Q${idx+1} • Ans: ${esc(q.correctAnswer)}</span>`;
+
+                const delBtn = document.createElement('button');
+                delBtn.className = 'action-icon-btn del';
+                delBtn.innerHTML = ICON_DELETE;
+                delBtn.onclick = () => deleteSingleQuestion(q.id);
+                topRow.appendChild(delBtn);
+
+                const qDiv = document.createElement('div');
+                qDiv.style.cssText = 'font-size:15px; font-weight:600; color:#fff; line-height:1.4; user-select:text;';
+                qDiv.innerText = q.question || '';
+
+                const optsDiv = document.createElement('div');
+                optsDiv.style.cssText = 'font-size:13px; color:var(--text-muted); display:grid; grid-template-columns:1fr 1fr; gap:8px; width:100%; margin-top:4px;';
+                optsDiv.innerHTML = `
+                    <div style="background: rgba(255,255,255,0.03); padding: 8px; border-radius: 8px;">A) ${esc(q.optionA)}</div>
+                    <div style="background: rgba(255,255,255,0.03); padding: 8px; border-radius: 8px;">B) ${esc(q.optionB)}</div>
+                    <div style="background: rgba(255,255,255,0.03); padding: 8px; border-radius: 8px;">C) ${esc(q.optionC)}</div>
+                    <div style="background: rgba(255,255,255,0.03); padding: 8px; border-radius: 8px;">D) ${esc(q.optionD)}</div>
+                `;
+
+                card.appendChild(topRow);
+                card.appendChild(qDiv);
+                card.appendChild(optsDiv);
+                container.appendChild(card);
+            });
+        }
+
+        function parseMcqBlocks(rawText) {
+            const normalized = rawText.replace(/\r\n/g, '\n').trim();
+            if (!normalized) return { parsed: [], skipped: 0 };
+
+            const rawBlocks = normalized.split(/\n(?=(?:Q\.?\s*|प्रश्न\s*)?\d+[\.\)]\s)/i);
+            const parsed = [];
+            let skipped = 0;
+
+            for (const block of rawBlocks) {
+                const lines = block.split('\n').map(l => l.trim()).filter(Boolean);
+                if (lines.length < 3) { skipped++; continue; }
+
+                const questionLines = [];
+                let optA = "", optB = "", optC = "", optD = "", correctAns = "A";
+                let foundOption = false;
+
+                for (let i = 0; i < lines.length; i++) {
+                    const line = lines[i];
+
+                    if (/^(?:\(A\)|A[\.\)]|\(क\)|क[\.\)])\s*/i.test(line)) {
+                        foundOption = true;
+                        optA = line.replace(/^(?:\(A\)|A[\.\)]|\(क\)|क[\.\)])\s*/i, '').trim();
+                    } else if (/^(?:\(B\)|B[\.\)]|\(ख\)|ख[\.\)])\s*/i.test(line)) {
+                        foundOption = true;
+                        optB = line.replace(/^(?:\(B\)|B[\.\)]|\(ख\)|ख[\.\)])\s*/i, '').trim();
+                    } else if (/^(?:\(C\)|C[\.\)]|\(ग\)|ग[\.\)])\s*/i.test(line)) {
+                        foundOption = true;
+                        optC = line.replace(/^(?:\(C\)|C[\.\)]|\(ग\)|ग[\.\)])\s*/i, '').trim();
+                    } else if (/^(?:\(D\)|D[\.\)]|\(घ\)|घ[\.\)])\s*/i.test(line)) {
+                        foundOption = true;
+                        optD = line.replace(/^(?:\(D\)|D[\.\)]|\(घ\)|घ[\.\)])\s*/i, '').trim();
+                    } else if (/^(?:उत्तर|Answer|Ans|Correct)\s*[:\-–]?/i.test(line)) {
+                        foundOption = true;
+                        const ansPart = line.replace(/^(?:उत्तर|Answer|Ans|Correct)\s*[:\-–]?\s*/i, '');
+                        if (/(\(A\)|\bA\b|\(क\))/i.test(ansPart)) correctAns = "A";
+                        else if (/(\(B\)|\bB\b|\(ख\))/i.test(ansPart)) correctAns = "B";
+                        else if (/(\(C\)|\bC\b|\(ग\))/i.test(ansPart)) correctAns = "C";
+                        else if (/(\(D\)|\bD\b|\(घ\))/i.test(ansPart)) correctAns = "D";
+                    } else if (!foundOption) {
+                        const cleanQ = questionLines.length === 0
+                            ? line.replace(/^(?:Q\.?\s*|प्रश्न\s*)?\d+[\.\)]\s*/i, '').trim()
+                            : line;
+                        if (cleanQ) questionLines.push(cleanQ);
+                    }
+                }
+
+                const qLine = questionLines.join(' ').trim();
+                if (qLine && optA && optB) {
+                    parsed.push({
+                        testId: activeTestId,
+                        question: qLine,
+                        optionA: optA,
+                        optionB: optB,
+                        optionC: optC || "",
+                        optionD: optD || "",
+                        correctAnswer: correctAns
+                    });
+                } else {
+                    skipped++;
+                }
+            }
+
+            return { parsed, skipped };
+        }
+
+        function updateDetectedPreview() {
+            const raw = document.getElementById('bulk-paste-box').value;
+            const { parsed, skipped } = parseMcqBlocks(raw);
+            const badge = document.getElementById('detected-preview-badge');
+            if (!raw.trim()) {
+                badge.innerText = '0 detected';
+                badge.style.color = 'var(--cyan)';
+                return;
+            }
+            badge.innerText = skipped > 0
+                ? `${parsed.length} valid • ${skipped} incomplete`
+                : `${parsed.length} valid MCQs ready`;
+            badge.style.color = parsed.length > 0 ? 'var(--emerald)' : 'var(--amber)';
+        }
+
+        // 🧠 SUPER AUTO-PARSER WITH LIVE PROGRESS & PROPER STATUS REPORT
+        async function parseAndSaveBulkQuestions() {
+            if (!ensureAdmin()) return;
+            const rawText = document.getElementById('bulk-paste-box').value.trim();
+            const reportBox = document.getElementById('upload-status-report');
+            if (!rawText) {
+                reportBox.style.display = 'block';
+                reportBox.className = 'upload-status-card warn';
+                reportBox.innerText = '⚠️ कृपया पहले ऊपर बॉक्स में MCQ पेस्ट करें।';
+                return;
+            }
+
+            const { parsed, skipped } = parseMcqBlocks(rawText);
+            const totalQuestions = parsed.length;
+            if (totalQuestions === 0) {
+                reportBox.style.display = 'block';
+                reportBox.className = 'upload-status-card warn';
+                reportBox.innerText = '⚠️ कोई सही फॉर्मेट वाला प्रश्न नहीं मिला। Example format देखकर पेस्ट करें।';
+                return;
+            }
+
+            const overlay = document.getElementById('upload-progress-overlay');
+            const progressText = document.getElementById('upload-progress-text');
+            const progressBar = document.getElementById('upload-bar-fill');
+            const progressSub = document.getElementById('upload-progress-sub');
+            overlay.classList.add('active');
+            progressText.innerText = `0 / ${totalQuestions}`;
+            progressBar.style.width = '0%';
+            progressSub.innerText = 'Uploading to Firebase Realtime Database...';
+
+            let uploadedCount = 0;
+            let failedCount = 0;
+
+            for (let i = 0; i < parsed.length; i++) {
+                try {
+                    await saveToDB('questions', parsed[i]);
+                    uploadedCount++;
+                } catch (err) {
+                    console.error("Upload failed for Q", i + 1, err);
+                    failedCount++;
+                }
+                const done = uploadedCount + failedCount;
+                const pct = Math.round((done / totalQuestions) * 100);
+                progressText.innerText = `${uploadedCount} / ${totalQuestions} Uploaded`;
+                progressBar.style.width = `${pct}%`;
+                progressSub.innerText = failedCount > 0
+                    ? `Processed ${done}/${totalQuestions} (${failedCount} failed)`
+                    : `Uploaded ${uploadedCount} of ${totalQuestions} (${pct}%)`;
+            }
+
+            overlay.classList.remove('active');
+            if (uploadedCount > 0) {
+                document.getElementById('bulk-paste-box').value = '';
+                updateDetectedPreview();
+            }
+
+            reportBox.style.display = 'block';
+            reportBox.className = failedCount === 0 ? 'upload-status-card ok' : 'upload-status-card warn';
+            reportBox.innerHTML = `
+                <strong>${failedCount === 0 ? '✅ Upload Complete' : '⚠️ Upload Finished with Warnings'}</strong><br>
+                • Uploaded: <strong>${uploadedCount}</strong> &nbsp;|&nbsp;
+                Skipped: <strong>${skipped}</strong> &nbsp;|&nbsp;
+                Failed: <strong>${failedCount}</strong>
+            `;
+
+            showToast(`Uploaded ${uploadedCount} / ${totalQuestions} MCQs!`);
+            loadExistingQuestions();
+        }
+
+        async function deleteSingleQuestion(qId) {
+            if (!ensureAdmin()) return;
+            const ok = await showConfirmModal("Delete Question?", "Are you sure you want to delete this question?");
+            if (ok) {
+                await deleteFromDB(`questions/${qId}`);
+                showToast("Question Deleted");
+                loadExistingQuestions();
+            }
+        }
+    </script>
+</body>
+</html>

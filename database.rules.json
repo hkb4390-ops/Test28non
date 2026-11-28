@@ -1,0 +1,52 @@
+{
+  "rules": {
+    ".read": "auth != null && auth.uid == 'oRbOQHbtK0P34zPCcRY7dIFrYoy2'",
+    ".write": "auth != null && auth.uid == 'oRbOQHbtK0P34zPCcRY7dIFrYoy2'",
+
+    "subjects": {
+      ".read": "auth != null",
+      ".write": "auth != null && auth.uid == 'oRbOQHbtK0P34zPCcRY7dIFrYoy2'"
+    },
+
+    "Searies": {
+      ".read": "auth != null",
+      ".write": "auth != null && auth.uid == 'oRbOQHbtK0P34zPCcRY7dIFrYoy2'",
+      ".indexOn": ["subjectId"]
+    },
+
+    "tests": {
+      ".read": "auth != null",
+      ".write": "auth != null && auth.uid == 'oRbOQHbtK0P34zPCcRY7dIFrYoy2'",
+      ".indexOn": ["chapterId"]
+    },
+
+    "questions": {
+      ".read": "auth != null",
+      ".write": "auth != null && auth.uid == 'oRbOQHbtK0P34zPCcRY7dIFrYoy2'",
+      ".indexOn": ["testId"]
+    },
+
+    "users": {
+      ".read": "auth != null && auth.uid == 'oRbOQHbtK0P34zPCcRY7dIFrYoy2'",
+      "$uid": {
+        ".read": "auth != null && (auth.uid == $uid || auth.uid == 'oRbOQHbtK0P34zPCcRY7dIFrYoy2')",
+        ".write": "auth != null && (auth.uid == $uid || auth.uid == 'oRbOQHbtK0P34zPCcRY7dIFrYoy2')",
+        "coins": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000"
+        },
+        "name": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 80"
+        }
+      }
+    },
+
+    "results": {
+      ".read": "auth != null",
+      ".indexOn": ["uid", "testId", "timestamp"],
+      "$resultId": {
+        ".write": "auth != null && ((!data.exists() && newData.child('uid').val() == auth.uid) || auth.uid == 'oRbOQHbtK0P34zPCcRY7dIFrYoy2')",
+        ".validate": "newData.hasChildren(['uid', 'name', 'score', 'total']) && newData.child('name').isString() && newData.child('name').val().length > 0 && newData.child('score').isNumber() && newData.child('total').isNumber() && newData.child('total').val() > 0 && newData.child('score').val() >= 0 && newData.child('score').val() <= newData.child('total').val()"
+      }
+    }
+  }
+}
